@@ -1,0 +1,4363 @@
+{
+  "rules": "RULES.md",
+  "rules_version": "2.1",
+  "cases": [
+    {
+      "id": "HRS-01",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "9:00 AM",
+            "out": "5:00 PM",
+            "break_min": "60"
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 420,
+            "hhmm": "7:00",
+            "decimal": "7.00",
+            "flags": []
+          }
+        ],
+        "total": {
+          "minutes": 420,
+          "hhmm": "7:00",
+          "decimal": "7.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      }
+    },
+    {
+      "id": "HRS-02",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "11:00 PM",
+            "out": "7:00 AM"
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "total": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "overnight shift"
+    },
+    {
+      "id": "HRS-03",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "8:15",
+            "out": "16:50",
+            "break_min": "30"
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 485,
+            "hhmm": "8:05",
+            "decimal": "8.08",
+            "flags": []
+          }
+        ],
+        "total": {
+          "minutes": 485,
+          "hhmm": "8:05",
+          "decimal": "8.08"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "485 / 60 = 8.0833 -> 8.08"
+    },
+    {
+      "id": "HRS-04",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "12:30 AM",
+            "out": "8:30 AM"
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": []
+          }
+        ],
+        "total": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "12 AM is midnight"
+    },
+    {
+      "id": "HRS-05",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "12:00 PM",
+            "out": "12:45 PM"
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 45,
+            "hhmm": "0:45",
+            "decimal": "0.75",
+            "flags": []
+          }
+        ],
+        "total": {
+          "minutes": 45,
+          "hhmm": "0:45",
+          "decimal": "0.75"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "12 PM is noon"
+    },
+    {
+      "id": "HRS-06",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "9",
+            "out": "930p"
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 750,
+            "hhmm": "12:30",
+            "decimal": "12.50",
+            "flags": []
+          }
+        ],
+        "total": {
+          "minutes": 750,
+          "hhmm": "12:30",
+          "decimal": "12.50"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "\"9\" = 9:00 (24-hour without AM/PM); \"930p\" = 9:30 PM"
+    },
+    {
+      "id": "HRS-07",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "8:00",
+            "out": "8:00"
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 0,
+            "hhmm": "0:00",
+            "decimal": "0.00",
+            "flags": [
+              "zero_length"
+            ]
+          }
+        ],
+        "total": {
+          "minutes": 0,
+          "hhmm": "0:00",
+          "decimal": "0.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "same in and out: 0 with a flag unless allow_24h"
+    },
+    {
+      "id": "HRS-08",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "9:00",
+            "out": "10:00",
+            "break_min": "90"
+          }
+        ]
+      },
+      "expected": {
+        "error": "break_longer_than_shift",
+        "shift": 0
+      }
+    },
+    {
+      "id": "HRS-09",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "25:00",
+            "out": "10:00"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_time",
+        "shift": 0
+      }
+    },
+    {
+      "id": "HRS-10",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "8:00",
+            "out": "8:00",
+            "allow_24h": true
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 1440,
+            "hhmm": "24:00",
+            "decimal": "24.00",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "total": {
+          "minutes": 1440,
+          "hhmm": "24:00",
+          "decimal": "24.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "allow_24h: a full 24-hour shift"
+    },
+    {
+      "id": "HRS-11",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "13pm",
+            "out": "5pm"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_time",
+        "shift": 0
+      },
+      "note": "with PM the hour must be 1-12"
+    },
+    {
+      "id": "HRS-12",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "9:60",
+            "out": "17:00"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_time",
+        "shift": 0
+      }
+    },
+    {
+      "id": "HRS-13",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "9:00",
+            "out": "17:00",
+            "break_min": "-5"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_break",
+        "shift": 0
+      }
+    },
+    {
+      "id": "HRS-14",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "9:00",
+            "out": "12:00"
+          },
+          {
+            "in": "13:00",
+            "out": "17:30"
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 180,
+            "hhmm": "3:00",
+            "decimal": "3.00",
+            "flags": []
+          },
+          {
+            "minutes": 270,
+            "hhmm": "4:30",
+            "decimal": "4.50",
+            "flags": []
+          }
+        ],
+        "total": {
+          "minutes": 450,
+          "hhmm": "7:30",
+          "decimal": "7.50"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "two shifts, total from minutes"
+    },
+    {
+      "id": "HRS-15",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "9:00",
+            "out": "12:00"
+          },
+          {
+            "in": "13:00",
+            "out": ""
+          }
+        ]
+      },
+      "expected": {
+        "error": "missing_punch",
+        "shift": 1
+      },
+      "note": "a missing punch never counts as 0"
+    },
+    {
+      "id": "HRS-16",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "9:5",
+            "out": "17:00"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_time",
+        "shift": 0
+      },
+      "note": "after a colon the minute is exactly two digits"
+    },
+    {
+      "id": "HRS-17",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "9:00  AM",
+            "out": "5:00 pm"
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": []
+          }
+        ],
+        "total": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "any number of spaces before AM/PM"
+    },
+    {
+      "id": "HRS-18",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": " 9:00 ",
+            "out": "17:00"
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": []
+          }
+        ],
+        "total": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "trim removes no-break spaces"
+    },
+    {
+      "id": "HRS-19",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "٩:٠٠",
+            "out": "17:00"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_time",
+        "shift": 0
+      },
+      "note": "Arabic-Indic digits are not ASCII digits"
+    },
+    {
+      "id": "HRS-20",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": 900,
+            "out": "17:00"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_time",
+        "shift": 0
+      },
+      "note": "a typed value must be a string"
+    },
+    {
+      "id": "HRS-21",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "7.30 a.m.",
+            "out": "4.30 p.m."
+          }
+        ]
+      },
+      "expected": {
+        "shifts": [
+          {
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          }
+        ],
+        "total": {
+          "minutes": 540,
+          "hhmm": "9:00",
+          "decimal": "9.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "dots are deleted: 7.30 a.m. reads as 730 am"
+    },
+    {
+      "id": "HRS-22",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "009:00",
+            "out": "17:00"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_time",
+        "shift": 0
+      },
+      "note": "after a colon the hour is 1-2 digits"
+    },
+    {
+      "id": "HRS-23",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": ". 9:00",
+            "out": "17:00"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_time",
+        "shift": 0
+      },
+      "note": "no second trim after the dots are deleted"
+    },
+    {
+      "id": "TC-01",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ],
+            "break_min": "30"
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ],
+            "break_min": "30"
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ],
+            "break_min": "30"
+          },
+          {
+            "day": 3,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ],
+            "break_min": "30"
+          },
+          {
+            "day": 4,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ],
+            "break_min": "30"
+          }
+        ],
+        "overtime": {
+          "threshold_hours": "40",
+          "multiplier": "1.5"
+        },
+        "rate": "20"
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 510,
+            "hhmm": "8:30",
+            "decimal": "8.50",
+            "flags": []
+          },
+          {
+            "day": 1,
+            "minutes": 510,
+            "hhmm": "8:30",
+            "decimal": "8.50",
+            "flags": []
+          },
+          {
+            "day": 2,
+            "minutes": 510,
+            "hhmm": "8:30",
+            "decimal": "8.50",
+            "flags": []
+          },
+          {
+            "day": 3,
+            "minutes": 510,
+            "hhmm": "8:30",
+            "decimal": "8.50",
+            "flags": []
+          },
+          {
+            "day": 4,
+            "minutes": 510,
+            "hhmm": "8:30",
+            "decimal": "8.50",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 2550,
+            "hhmm": "42:30",
+            "decimal": "42.50",
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "2:30",
+            "regular_pay": "800.00",
+            "overtime_pay": "75.00",
+            "gross_pay": "875.00"
+          }
+        ],
+        "period": {
+          "minutes": 2550,
+          "hhmm": "42:30",
+          "decimal": "42.50",
+          "gross_pay": "875.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      }
+    },
+    {
+      "id": "TC-02",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "12:00"
+              },
+              {
+                "in": "12:45",
+                "out": "17:15"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 510,
+            "hhmm": "8:30",
+            "decimal": "8.50",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 510,
+            "hhmm": "8:30",
+            "decimal": "8.50"
+          }
+        ],
+        "period": {
+          "minutes": 510,
+          "hhmm": "8:30",
+          "decimal": "8.50"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "split punches; the gap is the unpaid lunch"
+    },
+    {
+      "id": "TC-03",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:20"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:20"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:20"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 500,
+            "hhmm": "8:20",
+            "decimal": "8.33",
+            "flags": []
+          },
+          {
+            "day": 1,
+            "minutes": 500,
+            "hhmm": "8:20",
+            "decimal": "8.33",
+            "flags": []
+          },
+          {
+            "day": 2,
+            "minutes": 500,
+            "hhmm": "8:20",
+            "decimal": "8.33",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 1500,
+            "hhmm": "25:00",
+            "decimal": "25.00"
+          }
+        ],
+        "period": {
+          "minutes": 1500,
+          "hhmm": "25:00",
+          "decimal": "25.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "each day 8:20 = 8.33; the total is 25.00 from minutes, not 3 x 8.33 = 24.99"
+    },
+    {
+      "id": "TC-04",
+      "tool": "time-card",
+      "input": {
+        "period_weeks": 2,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ]
+          },
+          {
+            "day": 3,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ]
+          },
+          {
+            "day": 4,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ]
+          },
+          {
+            "day": 7,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "16:00"
+              }
+            ]
+          },
+          {
+            "day": 8,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "16:00"
+              }
+            ]
+          },
+          {
+            "day": 9,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "16:00"
+              }
+            ]
+          },
+          {
+            "day": 10,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "16:00"
+              }
+            ]
+          },
+          {
+            "day": 11,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "16:00"
+              }
+            ]
+          }
+        ],
+        "overtime": {
+          "threshold_hours": "40",
+          "multiplier": "1.5"
+        },
+        "rate": "18"
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          },
+          {
+            "day": 1,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          },
+          {
+            "day": 2,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          },
+          {
+            "day": 3,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          },
+          {
+            "day": 4,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          },
+          {
+            "day": 7,
+            "minutes": 420,
+            "hhmm": "7:00",
+            "decimal": "7.00",
+            "flags": []
+          },
+          {
+            "day": 8,
+            "minutes": 420,
+            "hhmm": "7:00",
+            "decimal": "7.00",
+            "flags": []
+          },
+          {
+            "day": 9,
+            "minutes": 420,
+            "hhmm": "7:00",
+            "decimal": "7.00",
+            "flags": []
+          },
+          {
+            "day": 10,
+            "minutes": 420,
+            "hhmm": "7:00",
+            "decimal": "7.00",
+            "flags": []
+          },
+          {
+            "day": 11,
+            "minutes": 420,
+            "hhmm": "7:00",
+            "decimal": "7.00",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 2700,
+            "hhmm": "45:00",
+            "decimal": "45.00",
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "5:00",
+            "regular_pay": "720.00",
+            "overtime_pay": "135.00",
+            "gross_pay": "855.00"
+          },
+          {
+            "week": 2,
+            "minutes": 2100,
+            "hhmm": "35:00",
+            "decimal": "35.00",
+            "regular_hhmm": "35:00",
+            "overtime_hhmm": "0:00",
+            "regular_pay": "630.00",
+            "overtime_pay": "0.00",
+            "gross_pay": "630.00"
+          }
+        ],
+        "period": {
+          "minutes": 4800,
+          "hhmm": "80:00",
+          "decimal": "80.00",
+          "gross_pay": "1485.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "overtime per workweek (29 CFR 778.104): averaging 80 h over two weeks would wrongly give no overtime"
+    },
+    {
+      "id": "TC-05",
+      "tool": "time-card",
+      "input": {
+        "rounding": 15,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "8:07",
+                "out": "17:07"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00"
+          }
+        ],
+        "period": {
+          "minutes": 540,
+          "hhmm": "9:00",
+          "decimal": "9.00"
+        },
+        "limitations": [
+          "wall_clock_only",
+          "rounding_applied"
+        ]
+      },
+      "note": "15-minute rounding: 1-7 minutes round down"
+    },
+    {
+      "id": "TC-06",
+      "tool": "time-card",
+      "input": {
+        "rounding": 15,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "8:08",
+                "out": "16:52"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 510,
+            "hhmm": "8:30",
+            "decimal": "8.50",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 510,
+            "hhmm": "8:30",
+            "decimal": "8.50"
+          }
+        ],
+        "period": {
+          "minutes": 510,
+          "hhmm": "8:30",
+          "decimal": "8.50"
+        },
+        "limitations": [
+          "wall_clock_only",
+          "rounding_applied"
+        ]
+      },
+      "note": "8:08 -> 8:15 (8-14 minutes round up); 16:52 -> 16:45"
+    },
+    {
+      "id": "TC-07",
+      "tool": "time-card",
+      "input": {
+        "rounding": 6,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "8:03",
+                "out": "16:53"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 528,
+            "hhmm": "8:48",
+            "decimal": "8.80",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 528,
+            "hhmm": "8:48",
+            "decimal": "8.80"
+          }
+        ],
+        "period": {
+          "minutes": 528,
+          "hhmm": "8:48",
+          "decimal": "8.80"
+        },
+        "limitations": [
+          "wall_clock_only",
+          "rounding_applied"
+        ]
+      },
+      "note": "tenth-hour rounding: 8:03 -> 8:06 (exact half rounds up), 16:53 -> 16:54"
+    },
+    {
+      "id": "TC-08",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:30"
+              }
+            ],
+            "break_min": "30"
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00"
+          }
+        ],
+        "period": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "overnight with a break; shown on the start day"
+    },
+    {
+      "id": "TC-09",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": ""
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "missing_punch",
+        "day": 0
+      }
+    },
+    {
+      "id": "TC-10",
+      "tool": "time-card",
+      "input": {
+        "rounding": 15,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "16:00",
+                "out": "23:53"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00"
+          }
+        ],
+        "period": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": [
+          "wall_clock_only",
+          "rounding_applied"
+        ]
+      },
+      "note": "out 23:53 rounds to 24:00 = midnight; ends exactly at 24:00, so not overnight"
+    },
+    {
+      "id": "TC-11",
+      "tool": "time-card",
+      "input": {
+        "rounding": 15,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "23:58",
+                "out": "8:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00"
+          }
+        ],
+        "period": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": [
+          "wall_clock_only",
+          "rounding_applied"
+        ]
+      },
+      "note": "in 23:58 rounds to 24:00, the next midnight; the shift still shows on day 0"
+    },
+    {
+      "id": "TC-12",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "13:00"
+              },
+              {
+                "in": "12:30",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "day_over_24h",
+        "day": 0
+      },
+      "note": "pairs out of order are read as the next day, so the row spans more than 24 h"
+    },
+    {
+      "id": "TC-13",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "5:00",
+                "out": "13:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "overlapping_punches",
+        "day": 1
+      },
+      "note": "the night shift of day 0 runs to 6:00 on day 1"
+    },
+    {
+      "id": "TC-14",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "8:00"
+              }
+            ],
+            "allow_24h": true
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 1440,
+            "hhmm": "24:00",
+            "decimal": "24.00",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 1440,
+            "hhmm": "24:00",
+            "decimal": "24.00"
+          }
+        ],
+        "period": {
+          "minutes": 1440,
+          "hhmm": "24:00",
+          "decimal": "24.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      }
+    },
+    {
+      "id": "TC-15",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ],
+        "rate": "-5"
+      },
+      "expected": {
+        "error": "invalid_rate"
+      }
+    },
+    {
+      "id": "TC-16",
+      "tool": "time-card",
+      "input": {
+        "period_weeks": 2,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 3,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 4,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 7,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 8,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 9,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 10,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 11,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          }
+        ],
+        "overtime": {
+          "threshold_hours": "40",
+          "multiplier": "1.5"
+        },
+        "rate": "12.50"
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 1,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 2,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 3,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 4,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 7,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 8,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 9,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 10,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 11,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 2490,
+            "hhmm": "41:30",
+            "decimal": "41.50",
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "1:30",
+            "regular_pay": "500.00",
+            "overtime_pay": "28.13",
+            "gross_pay": "528.13"
+          },
+          {
+            "week": 2,
+            "minutes": 2490,
+            "hhmm": "41:30",
+            "decimal": "41.50",
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "1:30",
+            "regular_pay": "500.00",
+            "overtime_pay": "28.13",
+            "gross_pay": "528.13"
+          }
+        ],
+        "period": {
+          "minutes": 4980,
+          "hhmm": "83:00",
+          "decimal": "83.00",
+          "gross_pay": "1056.26"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "cents round per workweek: 28.125 -> 28.13 each week, so the period is 1056.26"
+    },
+    {
+      "id": "TC-17",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 3,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          },
+          {
+            "day": 4,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:18"
+              }
+            ]
+          }
+        ],
+        "rate": "12.50"
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 1,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 2,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 3,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          },
+          {
+            "day": 4,
+            "minutes": 498,
+            "hhmm": "8:18",
+            "decimal": "8.30",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 2490,
+            "hhmm": "41:30",
+            "decimal": "41.50",
+            "gross_pay": "518.75"
+          }
+        ],
+        "period": {
+          "minutes": 2490,
+          "hhmm": "41:30",
+          "decimal": "41.50",
+          "gross_pay": "518.75"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "a rate without an overtime rule: straight time only"
+    },
+    {
+      "id": "TC-18",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 7,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "day_out_of_range",
+        "day": 7
+      },
+      "note": "day 7 does not exist in a one-week period"
+    },
+    {
+      "id": "TC-19",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "day_out_of_range",
+        "day": 1
+      },
+      "note": "days must be listed in order"
+    },
+    {
+      "id": "TC-20",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ],
+        "overtime": {
+          "multiplier": "0.5"
+        },
+        "rate": "20"
+      },
+      "expected": {
+        "error": "invalid_multiplier"
+      }
+    },
+    {
+      "id": "TC-21",
+      "tool": "time-card",
+      "input": {
+        "rounding": 15,
+        "days": [
+          {
+            "day": 6,
+            "pairs": [
+              {
+                "in": "23:58",
+                "out": "8:00"
+              }
+            ],
+            "break_min": "30"
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 6,
+            "minutes": 450,
+            "hhmm": "7:30",
+            "decimal": "7.50",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 0,
+            "hhmm": "0:00",
+            "decimal": "0.00"
+          }
+        ],
+        "period": {
+          "minutes": 0,
+          "hhmm": "0:00",
+          "decimal": "0.00"
+        },
+        "outside_period": {
+          "minutes": 450,
+          "hhmm": "7:30",
+          "decimal": "7.50"
+        },
+        "limitations": [
+          "wall_clock_only",
+          "rounding_applied",
+          "outside_period"
+        ]
+      },
+      "note": "the first in-time rounds up to the period end: the whole shift and its break fall outside the period"
+    },
+    {
+      "id": "TC-22",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "23:00"
+              },
+              {
+                "in": "1:00",
+                "out": "1:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 60,
+            "hhmm": "1:00",
+            "decimal": "1.00",
+            "flags": [
+              "overnight",
+              "zero_length"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 60,
+            "hhmm": "1:00",
+            "decimal": "1.00"
+          }
+        ],
+        "period": {
+          "minutes": 60,
+          "hhmm": "1:00",
+          "decimal": "1.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "a zero-length pair after midnight still sets overnight"
+    },
+    {
+      "id": "WW-01",
+      "tool": "time-card",
+      "input": {
+        "week_start_day": "monday",
+        "period_weeks": 2,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 3,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 6,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ],
+        "overtime": {
+          "threshold_hours": "40",
+          "multiplier": "1.5"
+        },
+        "rate": "20"
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 585,
+            "hhmm": "9:45",
+            "decimal": "9.75",
+            "flags": []
+          },
+          {
+            "day": 1,
+            "minutes": 585,
+            "hhmm": "9:45",
+            "decimal": "9.75",
+            "flags": []
+          },
+          {
+            "day": 2,
+            "minutes": 585,
+            "hhmm": "9:45",
+            "decimal": "9.75",
+            "flags": []
+          },
+          {
+            "day": 3,
+            "minutes": 585,
+            "hhmm": "9:45",
+            "decimal": "9.75",
+            "flags": []
+          },
+          {
+            "day": 6,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": [
+              "overnight",
+              "crosses_workweek_boundary"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 2460,
+            "hhmm": "41:00",
+            "decimal": "41.00",
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "1:00",
+            "regular_pay": "800.00",
+            "overtime_pay": "30.00",
+            "gross_pay": "830.00"
+          },
+          {
+            "week": 2,
+            "minutes": 360,
+            "hhmm": "6:00",
+            "decimal": "6.00",
+            "regular_hhmm": "6:00",
+            "overtime_hhmm": "0:00",
+            "regular_pay": "120.00",
+            "overtime_pay": "0.00",
+            "gross_pay": "120.00"
+          }
+        ],
+        "period": {
+          "minutes": 2820,
+          "hhmm": "47:00",
+          "decimal": "47.00",
+          "gross_pay": "950.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "Sunday 22:00-6:00: 2 h fall in week 1 and 6 h in week 2 (29 CFR 778.105)"
+    },
+    {
+      "id": "WW-02",
+      "tool": "time-card",
+      "input": {
+        "week_start_day": "monday",
+        "period_weeks": 1,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 3,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 6,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ],
+        "overtime": {
+          "threshold_hours": "40",
+          "multiplier": "1.5"
+        },
+        "rate": "20"
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 585,
+            "hhmm": "9:45",
+            "decimal": "9.75",
+            "flags": []
+          },
+          {
+            "day": 1,
+            "minutes": 585,
+            "hhmm": "9:45",
+            "decimal": "9.75",
+            "flags": []
+          },
+          {
+            "day": 2,
+            "minutes": 585,
+            "hhmm": "9:45",
+            "decimal": "9.75",
+            "flags": []
+          },
+          {
+            "day": 3,
+            "minutes": 585,
+            "hhmm": "9:45",
+            "decimal": "9.75",
+            "flags": []
+          },
+          {
+            "day": 6,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": [
+              "overnight",
+              "crosses_workweek_boundary"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 2460,
+            "hhmm": "41:00",
+            "decimal": "41.00",
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "1:00",
+            "regular_pay": "800.00",
+            "overtime_pay": "30.00",
+            "gross_pay": "830.00"
+          }
+        ],
+        "period": {
+          "minutes": 2460,
+          "hhmm": "41:00",
+          "decimal": "41.00",
+          "gross_pay": "830.00"
+        },
+        "outside_period": {
+          "minutes": 360,
+          "hhmm": "6:00",
+          "decimal": "6.00"
+        },
+        "limitations": [
+          "wall_clock_only",
+          "outside_period"
+        ]
+      },
+      "note": "the 6 h after the period end are not in the card totals or pay; they belong to the next pay period"
+    },
+    {
+      "id": "WW-03",
+      "tool": "time-card",
+      "input": {
+        "week_start_day": "monday",
+        "period_weeks": 2,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 3,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 6,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ],
+            "break_min": "30"
+          }
+        ]
+      },
+      "expected": {
+        "error": "break_position_needed",
+        "day": 6
+      },
+      "note": "a break in minutes cannot be placed on one side of the boundary"
+    },
+    {
+      "id": "WW-04",
+      "tool": "time-card",
+      "input": {
+        "week_start_day": "monday",
+        "period_weeks": 2,
+        "days": [
+          {
+            "day": 6,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "23:45"
+              },
+              {
+                "in": "0:15",
+                "out": "6:00"
+              }
+            ]
+          }
+        ],
+        "overtime": {
+          "threshold_hours": "40",
+          "multiplier": "1.5"
+        },
+        "rate": "20"
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 6,
+            "minutes": 450,
+            "hhmm": "7:30",
+            "decimal": "7.50",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 105,
+            "hhmm": "1:45",
+            "decimal": "1.75",
+            "regular_hhmm": "1:45",
+            "overtime_hhmm": "0:00",
+            "regular_pay": "35.00",
+            "overtime_pay": "0.00",
+            "gross_pay": "35.00"
+          },
+          {
+            "week": 2,
+            "minutes": 345,
+            "hhmm": "5:45",
+            "decimal": "5.75",
+            "regular_hhmm": "5:45",
+            "overtime_hhmm": "0:00",
+            "regular_pay": "115.00",
+            "overtime_pay": "0.00",
+            "gross_pay": "115.00"
+          }
+        ],
+        "period": {
+          "minutes": 450,
+          "hhmm": "7:30",
+          "decimal": "7.50",
+          "gross_pay": "150.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "the break entered as two pairs, one on each side of midnight"
+    },
+    {
+      "id": "DST-01",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-03-08",
+        "week_start_day": "monday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 5,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 5,
+            "date": "2027-03-13",
+            "minutes": 420,
+            "hhmm": "7:00",
+            "decimal": "7.00",
+            "flags": [
+              "overnight",
+              "dst_shift"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 420,
+            "hhmm": "7:00",
+            "decimal": "7.00"
+          }
+        ],
+        "period": {
+          "minutes": 420,
+          "hhmm": "7:00",
+          "decimal": "7.00"
+        },
+        "limitations": []
+      },
+      "note": "clocks go forward on 2027-03-14: 8 h on the clock, 7 h worked"
+    },
+    {
+      "id": "DST-02",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-03-14",
+        "week_start_day": "sunday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "date": "2027-03-14",
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00"
+          }
+        ],
+        "period": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": []
+      },
+      "note": "the night after the change: no shift"
+    },
+    {
+      "id": "DST-03",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-11-01",
+        "week_start_day": "monday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 5,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 5,
+            "date": "2027-11-06",
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": [
+              "overnight",
+              "dst_shift"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00"
+          }
+        ],
+        "period": {
+          "minutes": 540,
+          "hhmm": "9:00",
+          "decimal": "9.00"
+        },
+        "limitations": []
+      },
+      "note": "clocks go back on 2027-11-07: 8 h on the clock, 9 h worked and paid (US DOL)"
+    },
+    {
+      "id": "DST-04",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-11-07",
+        "week_start_day": "sunday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "date": "2027-11-07",
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00"
+          }
+        ],
+        "period": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": []
+      }
+    },
+    {
+      "id": "DST-05",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-03-08",
+        "week_start_day": "monday",
+        "zone": "America/Phoenix",
+        "days": [
+          {
+            "day": 5,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 5,
+            "date": "2027-03-13",
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00"
+          }
+        ],
+        "period": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": []
+      },
+      "note": "Arizona (Phoenix) keeps standard time all year"
+    },
+    {
+      "id": "DST-06",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-03-14",
+        "week_start_day": "sunday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "2:30",
+                "out": "10:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "nonexistent_local_time",
+        "day": 0
+      },
+      "note": "2:30 does not exist on 2027-03-14"
+    },
+    {
+      "id": "DST-07",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-11-07",
+        "week_start_day": "sunday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "1:30",
+                "out": "9:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "ambiguous_local_time",
+        "day": 0
+      },
+      "note": "1:30 happens twice on 2027-11-07"
+    },
+    {
+      "id": "DST-08",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-11-01",
+        "week_start_day": "monday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 5,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "1:30",
+                "fold_out": 1
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 5,
+            "date": "2027-11-06",
+            "minutes": 270,
+            "hhmm": "4:30",
+            "decimal": "4.50",
+            "flags": [
+              "overnight",
+              "dst_shift"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 270,
+            "hhmm": "4:30",
+            "decimal": "4.50"
+          }
+        ],
+        "period": {
+          "minutes": 270,
+          "hhmm": "4:30",
+          "decimal": "4.50"
+        },
+        "limitations": []
+      },
+      "note": "out at the second 1:30 (standard time)"
+    },
+    {
+      "id": "DST-09",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-11-01",
+        "week_start_day": "monday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 5,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "1:30",
+                "fold_out": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 5,
+            "date": "2027-11-06",
+            "minutes": 210,
+            "hhmm": "3:30",
+            "decimal": "3.50",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 210,
+            "hhmm": "3:30",
+            "decimal": "3.50"
+          }
+        ],
+        "period": {
+          "minutes": 210,
+          "hhmm": "3:30",
+          "decimal": "3.50"
+        },
+        "limitations": []
+      },
+      "note": "out at the first 1:30 (daylight time)"
+    },
+    {
+      "id": "DST-10",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-11-01",
+        "week_start_day": "monday",
+        "zone": "",
+        "days": [
+          {
+            "day": 5,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 5,
+            "date": "2027-11-06",
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": [
+              "overnight"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00"
+          }
+        ],
+        "period": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "dates without a zone: wall clock, labelled"
+    },
+    {
+      "id": "DST-11",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-11-01",
+        "week_start_day": "monday",
+        "zone": "Europe/London",
+        "days": [
+          {
+            "day": 5,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "unsupported_time_zone"
+      }
+    },
+    {
+      "id": "DST-12",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-11-07",
+        "week_start_day": "sunday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "0:00",
+                "out": "8:00"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:00"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:00"
+              }
+            ]
+          },
+          {
+            "day": 3,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:00"
+              }
+            ]
+          },
+          {
+            "day": 4,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "16:00"
+              }
+            ]
+          }
+        ],
+        "overtime": {
+          "threshold_hours": "40",
+          "multiplier": "1.5"
+        },
+        "rate": "20"
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "date": "2027-11-07",
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": [
+              "dst_shift"
+            ]
+          },
+          {
+            "day": 1,
+            "date": "2027-11-08",
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": []
+          },
+          {
+            "day": 2,
+            "date": "2027-11-09",
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": []
+          },
+          {
+            "day": 3,
+            "date": "2027-11-10",
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": []
+          },
+          {
+            "day": 4,
+            "date": "2027-11-11",
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 2460,
+            "hhmm": "41:00",
+            "decimal": "41.00",
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "1:00",
+            "regular_pay": "800.00",
+            "overtime_pay": "30.00",
+            "gross_pay": "830.00"
+          }
+        ],
+        "period": {
+          "minutes": 2460,
+          "hhmm": "41:00",
+          "decimal": "41.00",
+          "gross_pay": "830.00"
+        },
+        "limitations": []
+      },
+      "note": "the extra fall-back hour is worked time and creates overtime"
+    },
+    {
+      "id": "DST-13",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-11-07",
+        "week_start_day": "sunday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "1:10",
+                "fold_in": 0,
+                "out": "1:50",
+                "fold_out": 1
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "ambiguous_local_time",
+        "day": 0
+      },
+      "note": "both punches inside the repeated hour: unsupported in v1"
+    },
+    {
+      "id": "DST-14",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-10-31",
+        "week_start_day": "sunday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 6,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ],
+        "period_weeks": 2
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 6,
+            "date": "2027-11-06",
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": [
+              "overnight",
+              "dst_shift",
+              "crosses_workweek_boundary"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 120,
+            "hhmm": "2:00",
+            "decimal": "2.00"
+          },
+          {
+            "week": 2,
+            "minutes": 420,
+            "hhmm": "7:00",
+            "decimal": "7.00"
+          }
+        ],
+        "period": {
+          "minutes": 540,
+          "hhmm": "9:00",
+          "decimal": "9.00"
+        },
+        "limitations": []
+      },
+      "note": "workweek boundary and clock change in one shift"
+    },
+    {
+      "id": "DST-15",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-03-08",
+        "week_start_day": "sunday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "start_date_not_week_start"
+      },
+      "note": "2027-03-08 is a Monday"
+    },
+    {
+      "id": "OT-01",
+      "tool": "overtime",
+      "input": {
+        "rate": "15",
+        "weeks": [
+          "46"
+        ]
+      },
+      "expected": {
+        "weeks": [
+          {
+            "week": 1,
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "6:00",
+            "regular_pay": "600.00",
+            "overtime_pay": "135.00",
+            "gross_pay": "735.00"
+          }
+        ],
+        "period_gross_pay": "735.00"
+      }
+    },
+    {
+      "id": "OT-02",
+      "tool": "overtime",
+      "input": {
+        "rate": "12.50",
+        "weeks": [
+          "41.5"
+        ]
+      },
+      "expected": {
+        "weeks": [
+          {
+            "week": 1,
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "1:30",
+            "regular_pay": "500.00",
+            "overtime_pay": "28.13",
+            "gross_pay": "528.13"
+          }
+        ],
+        "period_gross_pay": "528.13"
+      },
+      "note": "1.5 h x 18.75 = 28.125 -> 28.13"
+    },
+    {
+      "id": "OT-03",
+      "tool": "overtime",
+      "input": {
+        "rate": "20",
+        "weeks": [
+          "38"
+        ]
+      },
+      "expected": {
+        "weeks": [
+          {
+            "week": 1,
+            "regular_hhmm": "38:00",
+            "overtime_hhmm": "0:00",
+            "regular_pay": "760.00",
+            "overtime_pay": "0.00",
+            "gross_pay": "760.00"
+          }
+        ],
+        "period_gross_pay": "760.00"
+      },
+      "note": "no overtime under the threshold"
+    },
+    {
+      "id": "OT-04",
+      "tool": "overtime",
+      "input": {
+        "rate": "-5",
+        "weeks": [
+          "40"
+        ]
+      },
+      "expected": {
+        "error": "invalid_rate"
+      }
+    },
+    {
+      "id": "OT-05",
+      "tool": "overtime",
+      "input": {
+        "rate": "20",
+        "weeks": [
+          "169"
+        ]
+      },
+      "expected": {
+        "error": "invalid_hours",
+        "week": 0
+      },
+      "note": "a workweek has 168 hours"
+    },
+    {
+      "id": "OT-06",
+      "tool": "overtime",
+      "input": {
+        "rate": "20",
+        "weeks": [
+          "40:30"
+        ]
+      },
+      "expected": {
+        "weeks": [
+          {
+            "week": 1,
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "0:30",
+            "regular_pay": "800.00",
+            "overtime_pay": "15.00",
+            "gross_pay": "815.00"
+          }
+        ],
+        "period_gross_pay": "815.00"
+      },
+      "note": "H:MM input"
+    },
+    {
+      "id": "OT-07",
+      "tool": "overtime",
+      "input": {
+        "rate": "12.50",
+        "weeks": [
+          "41.5",
+          "41.5"
+        ]
+      },
+      "expected": {
+        "weeks": [
+          {
+            "week": 1,
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "1:30",
+            "regular_pay": "500.00",
+            "overtime_pay": "28.13",
+            "gross_pay": "528.13"
+          },
+          {
+            "week": 2,
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "1:30",
+            "regular_pay": "500.00",
+            "overtime_pay": "28.13",
+            "gross_pay": "528.13"
+          }
+        ],
+        "period_gross_pay": "1056.26"
+      },
+      "note": "each week rounds to the cent first"
+    },
+    {
+      "id": "OT-08",
+      "tool": "overtime",
+      "input": {
+        "rate": "0",
+        "weeks": [
+          "45"
+        ]
+      },
+      "expected": {
+        "weeks": [
+          {
+            "week": 1,
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "5:00",
+            "regular_pay": "0.00",
+            "overtime_pay": "0.00",
+            "gross_pay": "0.00"
+          }
+        ],
+        "period_gross_pay": "0.00"
+      },
+      "note": "a rate of 0 is allowed"
+    },
+    {
+      "id": "OT-09",
+      "tool": "overtime",
+      "input": {
+        "rate": "12.505",
+        "weeks": [
+          "40"
+        ]
+      },
+      "expected": {
+        "error": "invalid_rate"
+      },
+      "note": "at most 2 decimals"
+    },
+    {
+      "id": "OT-10",
+      "tool": "overtime",
+      "input": {
+        "rate": "20",
+        "weeks": [
+          "40"
+        ],
+        "multiplier": "3.5"
+      },
+      "expected": {
+        "error": "invalid_multiplier"
+      }
+    },
+    {
+      "id": "OT-11",
+      "tool": "overtime",
+      "input": {
+        "rate": "10",
+        "weeks": [
+          "40"
+        ],
+        "threshold_hours": "35",
+        "multiplier": "2"
+      },
+      "expected": {
+        "weeks": [
+          {
+            "week": 1,
+            "regular_hhmm": "35:00",
+            "overtime_hhmm": "5:00",
+            "regular_pay": "350.00",
+            "overtime_pay": "100.00",
+            "gross_pay": "450.00"
+          }
+        ],
+        "period_gross_pay": "450.00"
+      },
+      "note": "custom threshold and multiplier (labelled \"custom\" in the UI)"
+    },
+    {
+      "id": "DEC-01",
+      "tool": "decimal",
+      "input": {
+        "hhmm": "7:45"
+      },
+      "expected": {
+        "decimal": "7.75"
+      }
+    },
+    {
+      "id": "DEC-02",
+      "tool": "decimal",
+      "input": {
+        "hhmm": "8:20"
+      },
+      "expected": {
+        "decimal": "8.33"
+      },
+      "note": "8.3333 -> 8.33"
+    },
+    {
+      "id": "DEC-03",
+      "tool": "decimal",
+      "input": {
+        "hhmm": "0:01"
+      },
+      "expected": {
+        "decimal": "0.02"
+      },
+      "note": "0.0167 -> 0.02"
+    },
+    {
+      "id": "DEC-04",
+      "tool": "decimal",
+      "input": {
+        "hhmm": "0:05"
+      },
+      "expected": {
+        "decimal": "0.08"
+      },
+      "note": "0.0833 -> 0.08"
+    },
+    {
+      "id": "DEC-05",
+      "tool": "decimal",
+      "input": {
+        "hhmm": "37:30"
+      },
+      "expected": {
+        "decimal": "37.50"
+      },
+      "note": "more than 24 h is allowed"
+    },
+    {
+      "id": "DEC-06",
+      "tool": "decimal",
+      "input": {
+        "decimal": "7.6"
+      },
+      "expected": {
+        "hhmm": "7:36"
+      },
+      "note": "x 60, rounded half-up to the minute"
+    },
+    {
+      "id": "DEC-07",
+      "tool": "decimal",
+      "input": {
+        "decimal": "8.33"
+      },
+      "expected": {
+        "hhmm": "8:20"
+      },
+      "note": "x 60, rounded half-up to the minute"
+    },
+    {
+      "id": "DEC-08",
+      "tool": "decimal",
+      "input": {
+        "decimal": "0.1"
+      },
+      "expected": {
+        "hhmm": "0:06"
+      },
+      "note": "x 60, rounded half-up to the minute"
+    },
+    {
+      "id": "DEC-09",
+      "tool": "decimal",
+      "input": {
+        "decimal": "12.999"
+      },
+      "expected": {
+        "hhmm": "13:00"
+      },
+      "note": "x 60, rounded half-up to the minute"
+    },
+    {
+      "id": "DEC-10",
+      "tool": "decimal",
+      "input": {
+        "hhmm": "8:20",
+        "places": 1
+      },
+      "expected": {
+        "decimal": "8.3"
+      },
+      "note": "tenths"
+    },
+    {
+      "id": "DEC-11",
+      "tool": "decimal",
+      "input": {
+        "decimal": "-2"
+      },
+      "expected": {
+        "error": "invalid_hours"
+      }
+    },
+    {
+      "id": "DEC-12",
+      "tool": "decimal",
+      "input": {
+        "decimal": "7,5"
+      },
+      "expected": {
+        "hhmm": "7:30",
+        "notice": "comma_decimal"
+      },
+      "note": "a comma decimal is read as 7.5, with a notice"
+    },
+    {
+      "id": "DEC-13",
+      "tool": "decimal",
+      "input": {
+        "hhmm": "8:60"
+      },
+      "expected": {
+        "error": "invalid_hours"
+      }
+    },
+    {
+      "id": "SET-01",
+      "tool": "time-card",
+      "input": {
+        "period_weeks": 3,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "period_weeks"
+      }
+    },
+    {
+      "id": "SET-02",
+      "tool": "time-card",
+      "input": {
+        "period_weeks": "2",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "period_weeks"
+      },
+      "note": "settings are JSON numbers, not strings"
+    },
+    {
+      "id": "SET-03",
+      "tool": "time-card",
+      "input": {
+        "rounding": 10,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "rounding"
+      }
+    },
+    {
+      "id": "SET-04",
+      "tool": "time-card",
+      "input": {
+        "mode": "Dated",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "mode"
+      },
+      "note": "setting values are exact"
+    },
+    {
+      "id": "SET-05",
+      "tool": "time-card",
+      "input": {
+        "week_start_day": "Mon",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "week_start_day"
+      }
+    },
+    {
+      "id": "SET-06",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "week_start_day": "sunday",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "start_date"
+      },
+      "note": "dated mode needs a start date"
+    },
+    {
+      "id": "SET-07",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-02-30",
+        "week_start_day": "sunday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "start_date"
+      },
+      "note": "not a real date"
+    },
+    {
+      "id": "SET-08",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ],
+            "allow_24h": "yes"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "allow_24h",
+        "day": 0
+      }
+    },
+    {
+      "id": "SET-09",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-10-31",
+        "week_start_day": "sunday",
+        "zone": "America/New_York",
+        "days": [
+          {
+            "day": 6,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "1:30",
+                "fold_out": true
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "fold_out",
+        "day": 6
+      },
+      "note": "a fold is the number 0 or 1, not a boolean"
+    },
+    {
+      "id": "SET-10",
+      "tool": "decimal",
+      "input": {
+        "hhmm": "7:45",
+        "places": 3
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "places"
+      }
+    },
+    {
+      "id": "SET-11",
+      "tool": "decimal",
+      "input": {
+        "hhmm": "7:45",
+        "decimal": "7.75"
+      },
+      "expected": {
+        "error": "invalid_hours"
+      },
+      "note": "give exactly one of hhmm and decimal"
+    },
+    {
+      "id": "SET-12",
+      "tool": "overtime",
+      "input": {
+        "rate": "20",
+        "weeks": [
+          "45"
+        ],
+        "threshold_hours": "",
+        "multiplier": null
+      },
+      "expected": {
+        "weeks": [
+          {
+            "week": 1,
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "5:00",
+            "regular_pay": "800.00",
+            "overtime_pay": "150.00",
+            "gross_pay": "950.00"
+          }
+        ],
+        "period_gross_pay": "950.00"
+      },
+      "note": "empty or null optional values take their defaults (40, 1.5)"
+    },
+    {
+      "id": "SET-13",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ],
+        "rate": "  "
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00"
+          }
+        ],
+        "period": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "a rate of only spaces is empty: no pay fields"
+    },
+    {
+      "id": "SET-14",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ]
+          },
+          {
+            "day": 3,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ]
+          },
+          {
+            "day": 4,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ]
+          }
+        ],
+        "overtime": {
+          "threshold_hours": ""
+        },
+        "rate": "20"
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          },
+          {
+            "day": 1,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          },
+          {
+            "day": 2,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          },
+          {
+            "day": 3,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          },
+          {
+            "day": 4,
+            "minutes": 540,
+            "hhmm": "9:00",
+            "decimal": "9.00",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 2700,
+            "hhmm": "45:00",
+            "decimal": "45.00",
+            "regular_hhmm": "40:00",
+            "overtime_hhmm": "5:00",
+            "regular_pay": "800.00",
+            "overtime_pay": "150.00",
+            "gross_pay": "950.00"
+          }
+        ],
+        "period": {
+          "minutes": 2700,
+          "hhmm": "45:00",
+          "decimal": "45.00",
+          "gross_pay": "950.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "an empty threshold is 40 hours"
+    },
+    {
+      "id": "SET-15",
+      "tool": "overtime",
+      "input": {
+        "rate": "",
+        "weeks": [
+          "40"
+        ]
+      },
+      "expected": {
+        "error": "invalid_rate"
+      },
+      "note": "the overtime calculator requires a rate"
+    },
+    {
+      "id": "SET-16",
+      "tool": "time-card",
+      "input": {
+        "zone": "Europe/London",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 480,
+            "hhmm": "8:00",
+            "decimal": "8.00"
+          }
+        ],
+        "period": {
+          "minutes": 480,
+          "hhmm": "8:00",
+          "decimal": "8.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "zone is ignored in wall-clock mode"
+    },
+    {
+      "id": "SET-17",
+      "tool": "overtime",
+      "input": {
+        "rate": "1000000",
+        "weeks": [
+          "40"
+        ]
+      },
+      "expected": {
+        "error": "invalid_rate"
+      },
+      "note": "at most 6 digits before the point"
+    },
+    {
+      "id": "SET-18",
+      "tool": "decimal",
+      "input": {
+        "decimal": "10000"
+      },
+      "expected": {
+        "error": "invalid_hours"
+      },
+      "note": "at most 4 digits before the point"
+    },
+    {
+      "id": "SET-19",
+      "tool": "decimal",
+      "input": {
+        "decimal": "7.1234567"
+      },
+      "expected": {
+        "error": "invalid_hours"
+      },
+      "note": "at most 6 digits after the point"
+    },
+    {
+      "id": "SET-20",
+      "tool": "hours",
+      "input": {
+        "shifts": [
+          {
+            "in": "9:00",
+            "out": "17:00",
+            "allow_24h": "true"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "allow_24h",
+        "shift": 0
+      }
+    },
+    {
+      "id": "SET-21",
+      "tool": "hours",
+      "input": {},
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "shifts"
+      },
+      "note": "shifts is a required list"
+    },
+    {
+      "id": "SET-22",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "pairs",
+        "day": 0
+      },
+      "note": "a row must carry a pairs list"
+    },
+    {
+      "id": "SET-23",
+      "tool": "overtime",
+      "input": {
+        "rate": "20"
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "weeks"
+      },
+      "note": "weeks is a required list"
+    },
+    {
+      "id": "SET-24",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": []
+          }
+        ]
+      },
+      "expected": {
+        "days": [
+          {
+            "day": 0,
+            "minutes": 0,
+            "hhmm": "0:00",
+            "decimal": "0.00",
+            "flags": []
+          }
+        ],
+        "weeks": [
+          {
+            "week": 1,
+            "minutes": 0,
+            "hhmm": "0:00",
+            "decimal": "0.00"
+          }
+        ],
+        "period": {
+          "minutes": 0,
+          "hhmm": "0:00",
+          "decimal": "0.00"
+        },
+        "limitations": [
+          "wall_clock_only"
+        ]
+      },
+      "note": "an empty pairs list is a day with no work"
+    },
+    {
+      "id": "SET-25",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          "Mon 9-5"
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "days"
+      },
+      "note": "a row that is not an object has no day to report"
+    },
+    {
+      "id": "SET-26",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "day_out_of_range",
+        "day": null
+      },
+      "note": "a missing day is reported as null"
+    },
+    {
+      "id": "SET-27",
+      "tool": "time-card",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-03-07",
+        "week_start_day": "sunday",
+        "zone": " ",
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "unsupported_time_zone"
+      },
+      "note": "zone is not trimmed: only missing, null or \"\" mean no zone"
+    },
+    {
+      "id": "SET-28",
+      "tool": "time-card",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "17:00",
+                "fold_in": 2
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "fold_in",
+        "day": 0
+      },
+      "note": "folds are checked in wall-clock mode too"
+    },
+    {
+      "id": "SET-29",
+      "tool": "decimal",
+      "input": {
+        "decimal": "7.5",
+        "places": 3
+      },
+      "expected": {
+        "error": "invalid_setting",
+        "setting": "places"
+      },
+      "note": "places is checked first, in both directions"
+    },
+    {
+      "id": "EXP-01",
+      "tool": "export",
+      "input": {
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ],
+            "break_min": "30"
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ],
+            "break_min": "30"
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ],
+            "break_min": "30"
+          },
+          {
+            "day": 3,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ],
+            "break_min": "30"
+          },
+          {
+            "day": 4,
+            "pairs": [
+              {
+                "in": "9:00",
+                "out": "18:00"
+              }
+            ],
+            "break_min": "30"
+          }
+        ],
+        "overtime": {
+          "threshold_hours": "40",
+          "multiplier": "1.5"
+        },
+        "rate": "20"
+      },
+      "expected": {
+        "csv": "type,label,punches,break_min,minutes,hhmm,decimal,regular_hhmm,overtime_hhmm,regular_pay,overtime_pay,gross_pay,flags\nday,Day 1,09:00-18:00,30,510,8:30,8.50,,,,,,\nday,Day 2,09:00-18:00,30,510,8:30,8.50,,,,,,\nday,Day 3,09:00-18:00,30,510,8:30,8.50,,,,,,\nday,Day 4,09:00-18:00,30,510,8:30,8.50,,,,,,\nday,Day 5,09:00-18:00,30,510,8:30,8.50,,,,,,\nweek,Week 1,,,2550,42:30,42.50,40:00,2:30,800.00,75.00,875.00,\nperiod,Period,,,2550,42:30,42.50,,,,,875.00,\nnote,wall_clock_only,,,,,,,,,,,\n"
+      },
+      "note": "the CSV of TC-01, written out by hand"
+    },
+    {
+      "id": "EXP-02",
+      "tool": "export",
+      "input": {
+        "week_start_day": "monday",
+        "period_weeks": 1,
+        "days": [
+          {
+            "day": 0,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 1,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 3,
+            "pairs": [
+              {
+                "in": "8:00",
+                "out": "17:45"
+              }
+            ]
+          },
+          {
+            "day": 6,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ],
+        "overtime": {
+          "threshold_hours": "40",
+          "multiplier": "1.5"
+        },
+        "rate": "20"
+      },
+      "expected": {
+        "csv": "type,label,punches,break_min,minutes,hhmm,decimal,regular_hhmm,overtime_hhmm,regular_pay,overtime_pay,gross_pay,flags\nday,Day 1,08:00-17:45,0,585,9:45,9.75,,,,,,\nday,Day 2,08:00-17:45,0,585,9:45,9.75,,,,,,\nday,Day 3,08:00-17:45,0,585,9:45,9.75,,,,,,\nday,Day 4,08:00-17:45,0,585,9:45,9.75,,,,,,\nday,Day 7,22:00-06:00,0,480,8:00,8.00,,,,,,overnight;crosses_workweek_boundary\nweek,Week 1,,,2460,41:00,41.00,40:00,1:00,800.00,30.00,830.00,\nperiod,Period,,,2460,41:00,41.00,,,,,830.00,\noutside_period,Outside period,,,360,6:00,6.00,,,,,,\nnote,wall_clock_only,,,,,,,,,,,\nnote,outside_period,,,,,,,,,,,\n"
+      },
+      "note": "outside-period row and two notes"
+    },
+    {
+      "id": "EXP-03",
+      "tool": "export",
+      "input": {
+        "mode": "dated",
+        "start_date": "2027-11-01",
+        "week_start_day": "monday",
+        "zone": "",
+        "days": [
+          {
+            "day": 5,
+            "pairs": [
+              {
+                "in": "22:00",
+                "out": "6:00"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "csv": "type,label,punches,break_min,minutes,hhmm,decimal,regular_hhmm,overtime_hhmm,regular_pay,overtime_pay,gross_pay,flags\nday,2027-11-06,22:00-06:00,0,480,8:00,8.00,,,,,,overnight\nweek,Week 1,,,480,8:00,8.00,,,,,,\nperiod,Period,,,480,8:00,8.00,,,,,,\nnote,wall_clock_only,,,,,,,,,,,\n"
+      },
+      "note": "dated rows are labelled with the date"
+    }
+  ]
+}

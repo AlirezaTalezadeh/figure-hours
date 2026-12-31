@@ -1,0 +1,7 @@
+{
+  "name": "figure-hours",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": { "test": "node check.ts" }
+}
