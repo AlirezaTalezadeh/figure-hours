@@ -13,6 +13,14 @@
 | [Overtime](https://figurehours.com/overtime-calculator/) | What is my pay at time and a half for the hours over 40 in a week? |
 | [Decimal hours](https://figurehours.com/decimal-hours-calculator/) | What is 7:45 in decimal hours for payroll? It works the other way too. |
 
+### A week on the time card
+
+[![The time card calculator with five shifts filled in. It shows 42:00 total hours, 2:00 of overtime and $967.50 gross pay at $22.50 an hour.](images/time-card.png)](https://figurehours.com/time-card-calculator/)
+
+### The other three, on a phone
+
+![Three phone screens. Work hours: 9:00 AM to 5:30 PM with a 30-minute break is 8:00. Overtime: 45 hours at $20 an hour is $950.00 gross pay. Decimal hours: 7:45 is 7.75.](images/phone-calculators.png)
+
 ## How it works
 
 - **Your numbers stay with you.** The math runs in your browser. The times and pay rates you type are not sent to a server.
